@@ -1,4 +1,3 @@
-
 import numpy as np
 import pytest
 
@@ -39,7 +38,7 @@ def test_move_right(env):
 def test_boundary_collision(env):
     env.reset(seed=42)
 
-    obs, reward, terminated, truncated, info = env.step(0)
+    obs, reward, terminated, truncated, _info = env.step(0)
 
     np.testing.assert_array_equal(obs, [0, 0])
 
@@ -55,7 +54,7 @@ def test_obstacle_collision(env):
     env.step(1)
 
     # Attempt to move right into obstacle (1, 1)
-    obs, reward, terminated, truncated, info = env.step(3)
+    obs, reward, terminated, truncated, _info = env.step(3)
 
     np.testing.assert_array_equal(obs, [1, 0])
 

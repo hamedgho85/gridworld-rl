@@ -1,8 +1,9 @@
-
 from __future__ import annotations
 
-import numpy as np
+from typing import ClassVar
+
 import gymnasium as gym
+import numpy as np
 from gymnasium import spaces
 
 
@@ -25,7 +26,7 @@ class GridWorldEnv(gym.Env):
         Reaching goal: +10
     """
 
-    metadata = {
+    metadata: ClassVar[dict[str, object]] = {
         "render_modes": ["ansi", "rgb_array"],
         "render_fps": 4,
     }
@@ -35,18 +36,20 @@ class GridWorldEnv(gym.Env):
     START_POSITION = (0, 0)
     GOAL_POSITION = (4, 4)
 
-    OBSTACLES = frozenset({
-        (1, 1),
-        (1, 2),
-        (2, 3),
-        (3, 1),
-    })
+    OBSTACLES = frozenset(
+        {
+            (1, 1),
+            (1, 2),
+            (2, 3),
+            (3, 1),
+        }
+    )
 
-    ACTIONS = {
-        0: (-1, 0),  # Up
-        1: (1, 0),   # Down
-        2: (0, -1),  # Left
-        3: (0, 1),   # Right
+    ACTIONS: ClassVar[dict[int, tuple[int, int]]] = {
+        0: (-1, 0),
+        1: (1, 0),
+        2: (0, -1),
+        3: (0, 1),
     }
 
     STEP_REWARD = -1.0
@@ -57,17 +60,13 @@ class GridWorldEnv(gym.Env):
         super().__init__()
 
         if render_mode not in (None, "ansi", "rgb_array"):
-            raise ValueError(
-                f"Unsupported render mode: {render_mode}"
-            )
+            raise ValueError(f"Unsupported render mode: {render_mode}")
 
         self.render_mode = render_mode
 
         self.action_space = spaces.Discrete(4)
 
-        self.observation_space = spaces.MultiDiscrete(
-            [self.GRID_SIZE, self.GRID_SIZE]
-        )
+        self.observation_space = spaces.MultiDiscrete([self.GRID_SIZE, self.GRID_SIZE])
 
         self.agent_position = self.START_POSITION
         self._episode_ended = False
@@ -81,9 +80,7 @@ class GridWorldEnv(gym.Env):
     def _get_info(self) -> dict:
         return {
             "position": self.agent_position,
-            "is_success": (
-                self.agent_position == self.GOAL_POSITION
-            ),
+            "is_success": (self.agent_position == self.GOAL_POSITION),
         }
 
     def reset(
@@ -106,14 +103,10 @@ class GridWorldEnv(gym.Env):
     ) -> tuple[np.ndarray, float, bool, bool, dict]:
 
         if self._episode_ended:
-            raise RuntimeError(
-                "Episode has ended. Call reset() before step()."
-            )
+            raise RuntimeError("Episode has ended. Call reset() before step().")
 
         if not self.action_space.contains(action):
-            raise ValueError(
-                f"Invalid action: {action}"
-            )
+            raise ValueError(f"Invalid action: {action}")
 
         row, col = self.agent_position
 
@@ -127,8 +120,7 @@ class GridWorldEnv(gym.Env):
         next_row, next_col = next_position
 
         out_of_bounds = not (
-            0 <= next_row < self.GRID_SIZE
-            and 0 <= next_col < self.GRID_SIZE
+            0 <= next_row < self.GRID_SIZE and 0 <= next_col < self.GRID_SIZE
         )
 
         if out_of_bounds or next_position in self.OBSTACLES:
@@ -138,9 +130,7 @@ class GridWorldEnv(gym.Env):
             self.agent_position = next_position
             reward = self.STEP_REWARD
 
-        terminated = (
-            self.agent_position == self.GOAL_POSITION
-        )
+        terminated = self.agent_position == self.GOAL_POSITION
 
         truncated = False
 
@@ -163,15 +153,12 @@ class GridWorldEnv(gym.Env):
             return None
 
         if self.render_mode == "ansi":
-
             symbols = []
 
             for row in range(self.GRID_SIZE):
-
                 current_row = []
 
                 for col in range(self.GRID_SIZE):
-
                     position = (row, col)
 
                     if position == self.agent_position:
@@ -219,9 +206,7 @@ class GridWorldEnv(gym.Env):
         }
 
         for row in range(self.GRID_SIZE):
-
             for col in range(self.GRID_SIZE):
-
                 position = (row, col)
 
                 color = colors["free"]
@@ -246,8 +231,8 @@ class GridWorldEnv(gym.Env):
 
                 image[y1:y2, x1:x2] = color
 
-                image[y1:y1 + 2, x1:x2] = colors["grid"]
-                image[y1:y2, x1:x1 + 2] = colors["grid"]
+                image[y1 : y1 + 2, x1:x2] = colors["grid"]
+                image[y1:y2, x1 : x1 + 2] = colors["grid"]
 
         return image
 
